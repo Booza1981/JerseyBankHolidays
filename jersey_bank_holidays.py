@@ -16,6 +16,7 @@ import re
 import unicodedata
 import argparse
 import sys
+import string
 
 def scrape_jersey_bank_holidays(quiet: bool = False):
     """
@@ -125,9 +126,12 @@ def scrape_jersey_bank_holidays(quiet: bool = False):
                     continue
 
                 holiday_name = normalize_text(cells[0].get_text())
+                # Title-case the holiday name in a human-friendly way (preserves apostrophes)
+                holiday_name = string.capwords(holiday_name)
                 date_text = normalize_text(cells[1].get_text())
-                # Skip header-like rows
-                if 'Holiday' in holiday_name or 'Date' in date_text:
+                # Skip header rows only if all cells are header (<th>) cells. Do not skip
+                # legitimate rows where the holiday name contains the word 'holiday'.
+                if all(getattr(c, 'name', '').lower() == 'th' for c in cells):
                     continue
 
                 if not holiday_name or not date_text:
